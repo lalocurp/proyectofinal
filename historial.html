@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de Historial - NoSQL</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #f0f2f5; padding-bottom: 100px; }
+        header { background-color: #003366; color: white; padding: 15px 0; text-align: center; border-bottom: 4px solid #FFD700; }
+        nav { background-color: #002244; padding: 12px 0; text-align: center; }
+        nav a { color: #FFD700; text-decoration: none; margin: 0 15px; font-weight: bold; text-transform: uppercase; }
+        nav a:hover { color: white; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        h2 { color: #003366; border-bottom: 2px solid #FFD700; padding-bottom: 10px; margin-top: 0; }
+        .split-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+        .form-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #FFD700; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: bold; color: #003366; margin-bottom: 5px; font-size: 0.9em; }
+        .form-group input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        .btn-submit { background-color: #003366; color: #FFD700; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 15px; align-self: flex-start; }
+        .btn-submit:hover { background-color: #002244; color: white; }
+        .nosql-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 20px; }
+        .document-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid #003366; }
+        .doc-title { font-weight: bold; color: #003366; font-size: 1.2em; margin-bottom: 10px; border-bottom: 1px dashed #FFD700; padding-bottom: 5px; }
+        .field { margin: 6px 0; font-size: 0.95em; }
+        .label { font-weight: bold; color: #555; }
+        footer { background-color: #003366; color: white; text-align: center; padding: 15px 0; position: fixed; bottom: 0; width: 100%; border-top: 4px solid #FFD700; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <header><img src="logo.svg" alt="Logo" style="height: 70px; display: block; margin: 0 auto;"></header>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="pacientes.html">Pacientes</a>
+        <a href="historial.html">Historial</a>
+        <a href="vacunacion.html">Vacunación</a>
+    </nav>
+    <div class="container">
+        <div class="split-container">
+            <div class="form-container">
+                <h3>📥 Registrar Evento Clínico</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Mascota Paciente:</label><input type="text" id="mascota" placeholder="Ej. Luna"></div>
+                    <div class="form-group"><label>Fecha Consulta:</label><input type="text" id="fecha" placeholder="Ej. 15/05/2026"></div>
+                    <div class="form-group"><label>Motivo:</label><input type="text" id="motivo" placeholder="Ej. Control de peso"></div>
+                    <div class="form-group"><label>Diagnóstico:</label><input type="text" id="diagnostico" placeholder="Ej. Sano"></div>
+                </div>
+                <button class="btn-submit" onclick="guardarHistorial()">Añadir Diagnóstico</button>
+            </div>
+            <div>
+                <h2>📋 Colección: `historial`</h2>
+                <div class="nosql-grid" id="grid-historial"></div>
+            </div>
+        </div>
+    </div>
+    <footer>Alumno: Candia Arenivas Jesus Eduardo | No. Control: 0814</footer>
+
+    <script>
+        const urlH = 'http://localhost:3000/api/historial';
+        async function cargarHistorial() {
+            const res = await fetch(urlH);
+            const datos = await res.json();
+            const grid = document.getElementById('grid-historial');
+            grid.innerHTML = '';
+            datos.forEach(h => {
+                grid.innerHTML += `<div class="document-card">
+                    <div class="doc-title">Consulta: ${h.mascota}</div>
+                    <div class="field"><span class="label">Fecha:</span> ${h.fecha}</div>
+                    <div class="field"><span class="label">Motivo:</span> ${h.motivo}</div>
+                    <div class="field"><span class="label">Diagnóstico:</span> ${h.diagnostico}</div>
+                </div>`;
+            });
+        }
+        async function guardarHistorial() {
+            const mascota = document.getElementById('mascota').value;
+            const fecha = document.getElementById('fecha').value;
+            const motivo = document.getElementById('motivo').value;
+            const diagnostico = document.getElementById('diagnostico').value;
+            if(!mascota) return alert('Pon el nombre del paciente.');
+
+            await fetch(urlH, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ mascota, fecha, motivo, diagnostico })
+            });
+            document.getElementById('mascota').value = ''; document.getElementById('fecha').value = '';
+            document.getElementById('motivo').value = ''; document.getElementById('diagnostico').value = '';
+            cargarHistorial();
+        }
+        window.onload = cargarHistorial;
+    </script>
+</body>
+</html>

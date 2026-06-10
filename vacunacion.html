@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de Vacunación - NoSQL</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 0; background-color: #f0f2f5; padding-bottom: 100px; }
+        header { background-color: #003366; color: white; padding: 15px 0; text-align: center; border-bottom: 4px solid #FFD700; }
+        nav { background-color: #002244; padding: 12px 0; text-align: center; }
+        nav a { color: #FFD700; text-decoration: none; margin: 0 15px; font-weight: bold; text-transform: uppercase; }
+        nav a:hover { color: white; }
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        h2 { color: #003366; border-bottom: 2px solid #FFD700; padding-bottom: 10px; margin-top: 0; }
+        .split-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+        .form-container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-top: 5px solid #FFD700; }
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .form-group label { font-weight: bold; color: #003366; margin-bottom: 5px; font-size: 0.9em; }
+        .form-group input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+        .btn-submit { background-color: #003366; color: #FFD700; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; text-transform: uppercase; margin-top: 15px; align-self: flex-start; }
+        .btn-submit:hover { background-color: #002244; color: white; }
+        .nosql-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 20px; }
+        .document-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); border-left: 6px solid #FFD700; }
+        .doc-title { font-weight: bold; color: #003366; font-size: 1.2em; margin-bottom: 10px; border-bottom: 1px dashed #003366; padding-bottom: 5px; }
+        .field { margin: 6px 0; font-size: 0.95em; }
+        .label { font-weight: bold; color: #555; }
+        footer { background-color: #003366; color: white; text-align: center; padding: 15px 0; position: fixed; bottom: 0; width: 100%; border-top: 4px solid #FFD700; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+    <header><img src="logo.svg" alt="Logo" style="height: 70px; display: block; margin: 0 auto;"></header>
+    <nav>
+        <a href="index.html">Inicio</a>
+        <a href="clientes.html">Clientes</a>
+        <a href="pacientes.html">Pacientes</a>
+        <a href="historial.html">Historial</a>
+        <a href="vacunacion.html">Vacunación</a>
+    </nav>
+    <div class="container">
+        <div class="split-container">
+            <div class="form-container">
+                <h3>📥 Inyectar / Registrar Nueva Vacuna</h3>
+                <div class="form-grid">
+                    <div class="form-group"><label>Paciente:</label><input type="text" id="vPaciente" placeholder="Ej. Bruno"></div>
+                    <div class="form-group"><label>Producto / Dosis:</label><input type="text" id="vProducto" placeholder="Ej. Quíntuple Felina"></div>
+                    <div class="form-group"><label>Fecha de Aplicación:</label><input type="text" id="vFecha" placeholder="Ej. 20/05/2026"></div>
+                </div>
+                <button class="btn-submit" onclick="guardarVacuna()">Registrar Vacuna</button>
+            </div>
+            <div>
+                <h2>💉 Colección: `prevencion`</h2>
+                <div class="nosql-grid" id="grid-vacunacion"></div>
+            </div>
+        </div>
+    </div>
+    <footer>Alumno: Candia Arenivas Jesus Eduardo | No. Control: 0814</footer>
+
+    <script>
+        const urlV = 'http://localhost:3000/api/vacunacion';
+        async function cargarVacunas() {
+            const res = await fetch(urlV);
+            const datos = await res.json();
+            const grid = document.getElementById('grid-vacunacion');
+            grid.innerHTML = '';
+            datos.forEach(v => {
+                grid.innerHTML += `<div class="document-card">
+                    <div class="doc-title">Vacuna: ${v.producto}</div>
+                    <div class="field"><span class="label">Paciente:</span> ${v.paciente}</div>
+                    <div class="field"><span class="label">Aplicada el:</span> ${v.fecha}</div>
+                </div>`;
+            });
+        }
+        async function guardarVacuna() {
+            const paciente = document.getElementById('vPaciente').value;
+            const producto = document.getElementById('vProducto').value;
+            const fecha = document.getElementById('vFecha').value;
+            if(!paciente || !producto) return alert('Completa los campos de la vacuna.');
+
+            await fetch(urlV, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ paciente, producto, fecha })
+            });
+            document.getElementById('vPaciente').value = ''; document.getElementById('vProducto').value = '';
+            document.getElementById('vFecha').value = '';
+            cargarVacunas();
+        }
+        window.onload = cargarVacunas;
+    </script>
+</body>
+</html>
