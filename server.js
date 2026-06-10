@@ -9,7 +9,7 @@ app.use(express.json());
 app.use(express.static(__dirname));
 
 // 🔌 CADENA DE CONEXIÓN A MONGO DB ATLAS (Coloca tu contraseña real aquí)
-const mongoURI = 'mongodb+srv://lalocurp:candia128proyecto@cluster0.f8zkznh.mongodb.net/veterinaria?appName=Cluster0';
+const mongoURI = 'mongodb+srv://lalocuro:Candia128proyecto@cluster0.f8zkznh.mongodb.net/veterinaria?appName=Cluster0';
 
 mongoose.connect(mongoURI)
   .then(() => console.log('🚀 ¡Conectado exitosamente a MongoDB Atlas!'))
